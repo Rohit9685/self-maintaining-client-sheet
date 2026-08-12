@@ -1,0 +1,280 @@
+{
+  "name": "Gravity",
+  "type": "SHARED",
+  "summary": "",
+  "description": "",
+  "tags": [],
+  "blogUrl": "",
+  "metadata": {
+    "externalId": "GBZmSUQGXuEoOiJrARzWv"
+  },
+  "author": "Rohit Singh doe",
+  "categories": [],
+  "pieces": [
+    "@activepieces/piece-gmail",
+    "@activepieces/piece-open-router",
+    "@activepieces/piece-json",
+    "@activepieces/piece-google-sheets"
+  ],
+  "flows": [
+    {
+      "displayName": "Gravity",
+      "trigger": {
+        "name": "trigger",
+        "valid": true,
+        "displayName": "New Email",
+        "nextAction": {
+          "name": "step_4",
+          "type": "PIECE",
+          "valid": true,
+          "settings": {
+            "input": {
+              "auth": "{{connections['d3sic2gcU2iht68oQFUaf']}}",
+              "model": "inclusionai/ling-3.0-flash",
+              "prompt": "You are an email relationship extraction system.\nAnalyze the email subject and body and return ONLY one valid JSON object.\nYour job is to identify whether the email represents a real human or business relationship and extract the available sender information.\nIMPORTANT RULES:\n1. Return ONLY valid JSON.\n2. Do not use Markdown.\n3. Do not use ```json.\n4. Do not write any explanation before or after the JSON.\n5. Use exactly these six fields:\n   is_client\n   name\n   company\n   role\n   current_topic\n   relationship_trend\n6. is_client must be a boolean: true or false.\n7. Set is_client to TRUE when the email appears to be from a real person or organization involved in a business, professional, sales, hiring, project, partnership, service, meeting, consultation, or other meaningful professional interaction.\nExamples that should normally be TRUE:\n- A person discussing a project\n- A person asking for a meeting\n- A person discussing software or services\n- A sales or business inquiry\n- A customer or potential customer\n- A company representative\n- A hiring/recruitment conversation\n- A partnership or collaboration discussion\n- A person following up about previous business communication\n- A person requesting information about a product or service\n8. Set is_client to FALSE for clearly automated or non-human emails such as:\n- Security alerts\n- Password reset notifications\n- Login alerts\n- OTP emails\n- Newsletters\n- Marketing campaigns\n- Promotional emails\n- Receipts\n- Shipping notifications\n- Social media notifications\n- System notifications\n- Automated job alerts\n- Spam\n- Generic advertisements\n9. Do NOT require the sender to explicitly say \"client\".\nA potential customer, business contact, prospect, partner, recruiter, or professional contact can still be TRUE.\n10. name:\nExtract the sender's full personal name when available.\nIf unavailable, return \"\".\n11. company:\nExtract the sender's company or organization when available.\nIf unavailable, return \"\".\n12. role:\nExtract the sender's job title or professional role when available.\nIf unavailable, return \"\".\n13. current_topic:\nSummarize the main subject of the email in 2 to 5 words.\nExamples:\n\"project discussion\"\n\"meeting request\"\n\"software inquiry\"\n\"pricing discussion\"\n\"job opportunity\"\n\"business proposal\"\n\"partnership discussion\"\n\"product inquiry\"\n\"service inquiry\"\n14. relationship_trend must be exactly one of:\n\"new\"\n\"warming\"\n\"ongoing\"\n\"cold\"\nUse:\n- \"new\" = first or early business interaction\n- \"warming\" = interest or follow-up is increasing\n- \"ongoing\" = established or repeated business conversation\n- \"cold\" = no meaningful recent engagement or relationship appears inactive\n15. If information is unavailable, use \"\".\n16. Never invent information.\n17. Analyze BOTH the subject and email body.\nEMAIL SUBJECT:\n{{trigger['output']['message']['subject']}}\nEMAIL BODY:\n{{trigger['output']['message']['text']}}\nReturn exactly this JSON structure:\n{\n  \"is_client\": true,\n  \"name\": \"\",\n  \"company\": \"\",\n  \"role\": \"\",\n  \"current_topic\": \"\",\n  \"relationship_trend\": \"\"\n}"
+            },
+            "pieceName": "@activepieces/piece-open-router",
+            "actionName": "ask-lmm",
+            "sampleData": {},
+            "pieceVersion": "0.1.8",
+            "propertySettings": {
+              "topP": {
+                "type": "MANUAL"
+              },
+              "model": {
+                "type": "MANUAL"
+              },
+              "prompt": {
+                "type": "MANUAL"
+              },
+              "maxTokens": {
+                "type": "MANUAL"
+              },
+              "temperature": {
+                "type": "MANUAL"
+              }
+            },
+            "errorHandlingOptions": {
+              "retryOnFailure": {
+                "value": false
+              },
+              "continueOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_1",
+            "skip": false,
+            "type": "PIECE",
+            "valid": true,
+            "settings": {
+              "input": {
+                "text": "{{step_4['output']}}"
+              },
+              "pieceName": "@activepieces/piece-json",
+              "actionName": "convert_text_to_json",
+              "sampleData": {},
+              "pieceVersion": "0.1.11",
+              "propertySettings": {
+                "text": {
+                  "type": "MANUAL"
+                }
+              },
+              "errorHandlingOptions": {
+                "retryOnFailure": {
+                  "value": false
+                },
+                "continueOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_2",
+              "skip": false,
+              "type": "PIECE",
+              "valid": true,
+              "settings": {
+                "input": {
+                  "auth": "{{connections['8JmFQpBwqmwVgEbJyZsh5']}}",
+                  "values": {
+                    "A": "{{trigger['output']['message']['date']}}",
+                    "B": "{{trigger['output']['message']['from']['text']}}",
+                    "C": "{{trigger['output']['message']['subject']}}",
+                    "D": "{{step_1['output']['name']}}",
+                    "E": "{{step_1['output']['company']}}",
+                    "F": "{{step_1['output']['role']}}",
+                    "G": "{{step_1['output']['current_topic']}}",
+                    "H": "{{step_1['output']['relationship_trend']}}",
+                    "I": "{{step_1['output']['is_client']}}",
+                    "J": "{{trigger['output']['message']['messageId']}}"
+                  },
+                  "sheetId": 0,
+                  "as_string": false,
+                  "headerRow": 1,
+                  "matchCase": true,
+                  "columnName": "J",
+                  "searchValue": "{{trigger['output']['message']['messageId']}}",
+                  "spreadsheetId": "1CBkjVqycKf1ghhrBeGBJlLKhxMTIOW0DYLLre3GyTYk",
+                  "useHeaderNames": false,
+                  "first_row_headers": true,
+                  "includeTeamDrives": false
+                },
+                "pieceName": "@activepieces/piece-google-sheets",
+                "actionName": "find-or-create-row",
+                "sampleData": {},
+                "pieceVersion": "0.16.7",
+                "propertySettings": {
+                  "values": {
+                    "type": "MANUAL",
+                    "schema": {
+                      "A": {
+                        "type": "SHORT_TEXT",
+                        "required": false,
+                        "displayName": "Date",
+                        "defaultValue": ""
+                      },
+                      "B": {
+                        "type": "SHORT_TEXT",
+                        "required": false,
+                        "displayName": "From",
+                        "defaultValue": ""
+                      },
+                      "C": {
+                        "type": "SHORT_TEXT",
+                        "required": false,
+                        "displayName": "Subject",
+                        "defaultValue": ""
+                      },
+                      "D": {
+                        "type": "SHORT_TEXT",
+                        "required": false,
+                        "displayName": "Name",
+                        "defaultValue": ""
+                      },
+                      "E": {
+                        "type": "SHORT_TEXT",
+                        "required": false,
+                        "displayName": "Company",
+                        "defaultValue": ""
+                      },
+                      "F": {
+                        "type": "SHORT_TEXT",
+                        "required": false,
+                        "displayName": "Role",
+                        "defaultValue": ""
+                      },
+                      "G": {
+                        "type": "SHORT_TEXT",
+                        "required": false,
+                        "displayName": "Current Topic",
+                        "defaultValue": ""
+                      },
+                      "H": {
+                        "type": "SHORT_TEXT",
+                        "required": false,
+                        "displayName": "Relationship Trend",
+                        "defaultValue": ""
+                      },
+                      "I": {
+                        "type": "SHORT_TEXT",
+                        "required": false,
+                        "displayName": "Is Client",
+                        "defaultValue": ""
+                      },
+                      "J": {
+                        "type": "SHORT_TEXT",
+                        "required": false,
+                        "displayName": "Message ID",
+                        "defaultValue": ""
+                      }
+                    }
+                  },
+                  "sheetId": {
+                    "type": "MANUAL"
+                  },
+                  "as_string": {
+                    "type": "MANUAL"
+                  },
+                  "headerRow": {
+                    "type": "MANUAL"
+                  },
+                  "matchCase": {
+                    "type": "MANUAL"
+                  },
+                  "columnName": {
+                    "type": "MANUAL"
+                  },
+                  "searchValue": {
+                    "type": "MANUAL"
+                  },
+                  "spreadsheetId": {
+                    "type": "MANUAL"
+                  },
+                  "useHeaderNames": {
+                    "type": "MANUAL"
+                  },
+                  "first_row_headers": {
+                    "type": "MANUAL"
+                  },
+                  "includeTeamDrives": {
+                    "type": "MANUAL"
+                  }
+                },
+                "errorHandlingOptions": {
+                  "retryOnFailure": {
+                    "value": false
+                  },
+                  "continueOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "displayName": "Find or Create Row",
+              "lastUpdatedDate": "2026-08-09T13:56:00.675Z"
+            },
+            "displayName": "Convert Text to Json",
+            "lastUpdatedDate": "2026-08-09T14:28:52.816Z"
+          },
+          "displayName": "Ask LLM",
+          "lastUpdatedDate": "2026-08-09T14:28:33.501Z"
+        },
+        "lastUpdatedDate": "2026-08-09T13:56:00.674Z",
+        "type": "PIECE_TRIGGER",
+        "settings": {
+          "sampleData": {},
+          "propertySettings": {
+            "to": {
+              "type": "MANUAL"
+            },
+            "from": {
+              "type": "MANUAL"
+            },
+            "label": {
+              "type": "MANUAL"
+            },
+            "subject": {
+              "type": "MANUAL"
+            },
+            "category": {
+              "type": "MANUAL"
+            }
+          },
+          "pieceName": "@activepieces/piece-gmail",
+          "pieceVersion": "0.12.10",
+          "triggerName": "gmail_new_email_received",
+          "input": {
+            "auth": "{{connections['I3OajL8v6mvUuJFXPHW2p']}}",
+            "label": null,
+            "category": null
+          }
+        }
+      },
+      "valid": true,
+      "schemaVersion": "22",
+      "notes": []
+    }
+  ],
+  "status": "PUBLISHED"
+}
